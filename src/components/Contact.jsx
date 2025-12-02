@@ -3,48 +3,46 @@ import {useEffect, useState} from "react";
 import {base_url, period_month} from "../utils/constants.js";
 
 const Contact = () => {
-    const [planets, setPlanets] = useState(['wait...']);
+    const [planets, setPlanets] = useState(() => JSON.parse(localStorage.getItem('planets')).payload);
 
-    async function getPlanets() {
-        const res = await fetch(`${base_url}/v1/planets`);
-        const data = await res.json();
-        const planets = data.map(item => item.name);
-        setPlanets(planets);
-        localStorage.setItem('planets', JSON.stringify({
-            payload: planets,
-            time: Date.now()
-        }));
-    }
+
 
     useEffect(() => {
-        const planets = JSON.parse(localStorage.getItem('planets'));
+
         if (planets && ((Date.now() - planets.time) < period_month)) {
-            setPlanets(planets.payload);
-        } else {
-            getPlanets().then(() => console.log('Planets were loaded'));
+            fetch(`${base_url}/v1/planets`)
+                .then(response => response.json())
+                .then(data => {
+                    setPlanets(data.map(item => item.name));
+                    localStorage.setItem('planets', JSON.stringify({
+                        payload: planets,
+                        time: Date.now()
+                    }));
+                })
+
         }
-    }, [])
+    }, [planets]);
 
     return (
-        <form className="container" onSubmit={e => {
+        <form className={" rounded-[5px] bg-white1 p-[20px] "} onSubmit={e => {
             e.preventDefault();
         }}>
-            <label>First Name
-                <input type="text" name="firstname" placeholder="Your name.."/>
+            <label className={'w-full text-red '}>First Name
+                <input className={'w-full p-4 border border-solid border-grey rounded-sm box-border mt-[6px] mb-[16px] resize-y '} type="text" name="firstname" placeholder="Your name.."/>
             </label>
-            <label>Last Name
-                <input type="text" name="lastname" placeholder="Your last name.."/>
+            <label className={'w-full text-red '}>Last Name
+                <input className={'w-full p-4 border border-solid border-grey rounded-sm box-border mt-[6px] mb-[16px] resize-y '} type="text" name="lastname" placeholder="Your last name.."/>
             </label>
-            <label>Planet
-                <select name="planet">
+            <label className={'w-full text-red '}>Planet
+                <select className={'w-full p-4 border border-solid border-grey rounded-sm box-border mt-[6px] mb-[16px] resize-y '} name="planet">
                     {planets.map(item => <option value={item} key={item}>{item}</option>)}
                 </select>
             </label>
 
-            <label>Subject
-                <textarea name="subject" placeholder="Write something.."></textarea>
+            <label className={'w-full text-red '}>Subject
+                <textarea className={'w-full p-4 border border-solid border-grey rounded-sm box-border mt-6 mb-16 resize-y h-[200px]'} name="subject" placeholder="Write something.."></textarea>
             </label>
-            <button type="submit">Submit</button>
+            <button className={'bg-green text-white py-3 px-[20px] border-none rounded-sm cursor-pointer hover:bg-green1'} type="submit">Submit</button>
         </form>
     )
 }
